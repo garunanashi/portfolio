@@ -4,7 +4,7 @@
 // Se o título tiver aspas, use aspas simples dentro dele: "Meu 'video essay'"
 
 const PROJETOS = [
-  { titulo: "Título do vídeo 1", link: "COLE_O_LINK_DO_YOUTUBE_AQUI" },
+  { titulo: "5 idiotas + 1 bêbado VS. Garrys mod", link: "https://youtu.be/zaKC5xZvPHc" },
   { titulo: "Título do vídeo 2", link: "COLE_O_LINK_DO_YOUTUBE_AQUI" },
   { titulo: "Título do vídeo 3", link: "COLE_O_LINK_DO_YOUTUBE_AQUI" },
 ];
