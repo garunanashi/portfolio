@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meu Portfólio</title>
+  <style>
+    /* Cores, tamanhos e velocidade: mude aqui */
+    :root {
+      --fundo: #000000;
+      --cor-link: #444444;          /* cinza escuro */
+      --cor-link-hover: #6f9bff;    /* azul royal claro */
+      --cor-titulo: #ffd21f;        /* amarelo */
+      --cor-contorno: #000000;
+      --tamanho-fonte: 32px;
+      --duracao: 0.6s;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      overflow: hidden;
+      background: var(--fundo);
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    /* Todos os menus ocupam o mesmo lugar. Os escondidos esperam à direita */
+    .menu {
+      position: fixed;
+      top: 50%;
+      right: 8%;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 18px;
+
+      opacity: 0;
+      visibility: hidden;
+      transform: translate(80px, -50%);
+      transition: opacity var(--duracao) ease,
+                  transform var(--duracao) ease,
+                  visibility var(--duracao);
+    }
+
+    /* Menu que está na tela */
+    .menu.ativo {
+      opacity: 1;
+      visibility: visible;
+      transform: translate(0, -50%);
+    }
+
+    /* Menu anterior: desliza para a esquerda e some */
+    .menu.esquerda {
+      transform: translate(-200px, -50%);
+    }
+
+    .menu a {
+      font-size: var(--tamanho-fonte);
+      text-decoration: none;
+      color: var(--cor-link);
+      cursor: pointer;
+
+      -webkit-text-stroke: 2px var(--cor-contorno);
+      paint-order: stroke fill;
+
+      transition: color 0.2s;
+    }
+
+    .menu a:hover,
+    .menu a:focus-visible {
+      color: var(--cor-link-hover);
+    }
+
+    /* Página "Sobre mim" */
+    .sobre {
+      width: min(480px, 84%);
+      max-height: 100vh;
+      overflow-y: auto;
+      padding: 8px 4px;
+      text-align: right;
+    }
+
+    /* Título: o mesmo no menu principal e no "Sobre mim" */
+    .menu h1 {
+      font-size: calc(var(--tamanho-fonte) * 1.3);   /* um pouco maior que os links */
+      font-weight: normal;
+      color: var(--cor-titulo);
+      -webkit-text-stroke: 2px var(--cor-contorno);
+      paint-order: stroke fill;
+    }
+
+    .sobre p {
+      font-size: calc(var(--tamanho-fonte) * 0.65);  /* menor que os links */
+      line-height: 1.5;
+      color: var(--cor-link-hover);
+    }
+
+    .menu .voltar {
+      margin-top: 20px;
+    }
+
+    .menu .voltar a {
+      font-size: calc(var(--tamanho-fonte) * 0.7);
+    }
+
+    /* Contato: títulos cinza que ficam azuis com o mouse em cima */
+    .contato {
+      max-width: 92%;
+      text-align: right;
+    }
+
+    .contato h2 {
+      font-size: var(--tamanho-fonte);
+      font-weight: normal;
+      color: var(--cor-link);
+      -webkit-text-stroke: 2px var(--cor-contorno);
+      paint-order: stroke fill;
+      transition: color 0.2s;
+    }
+
+    .contato p {
+      transition: color 0.2s;
+    }
+
+    /* Mouse no bloco: título e texto ficam azuis juntos */
+    .contato > div:not(.voltar):hover h2,
+    .contato > div:not(.voltar):hover p {
+      color: var(--cor-link-hover);
+    }
+
+    .contato p {
+      font-size: calc(var(--tamanho-fonte) * 0.65);
+      line-height: 1.5;
+      color: var(--cor-link);
+      overflow-wrap: anywhere;
+    }
+
+    /* No "Sobre mim" o título é azul (no menu principal continua amarelo) */
+    .menu.sobre h1 { color: var(--cor-link-hover); }
+
+    /* Projetos: lista com rolagem, título ao lado do vídeo */
+    .menu.projetos {
+      width: min(760px, 90%);
+    }
+
+    .lista {
+      width: 100%;
+      max-height: 65vh;
+      overflow-y: auto;
+      padding-right: 12px;
+      scrollbar-color: var(--cor-link) transparent;
+    }
+
+    .projeto {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .projeto h3 {
+      flex: 1;
+      font-weight: normal;
+      overflow-wrap: anywhere;
+    }
+
+    .menu .projeto h3 a {
+      font-size: calc(var(--tamanho-fonte) * 0.75);
+    }
+
+    .player {
+      flex: 0 0 min(320px, 55%);
+      aspect-ratio: 16 / 9;
+      border: 1px solid var(--cor-link);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: var(--cor-link-hover);
+      font-size: 14px;
+    }
+
+    .player iframe,
+    .player img {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      object-fit: cover;
+    }
+
+    /* Celular: título em cima, vídeo embaixo */
+    @media (max-width: 600px) {
+      .projeto { flex-direction: column; align-items: flex-end; gap: 8px; }
+      .player { flex: none; width: 100%; }
+    }
+
+    /* 7 bolas brilhantes em órbita, do lado esquerdo */
+    .orbita {
+      position: fixed;
+      top: calc(50% - 180px);
+      left: calc(22% - 180px);
+      width: 360px;
+      height: 360px;
+      z-index: -1;               /* fica atrás dos menus */
+      pointer-events: none;
+    }
+
+    /* Telas estreitas: sem espaço, então as bolas somem */
+    @media (max-width: 900px) {
+      .orbita { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas class="orbita" aria-hidden="true"></canvas>
+
+  <nav>
+    <!-- Menu principal -->
+    <ul class="menu ativo" id="menu-inicio">
+      <li><h1>garunanashi</h1></li>
+      <li><a href="#sobre">Sobre mim</a></li>
+      <li><a href="#edicao">Edição</a></li>
+      <li><a href="#arte">Arte</a></li>
+      <li><a href="#contato">Contato</a></li>
+    </ul>
+
+    <!-- Submenus: o id "menu-NOME" abre com o link href="#NOME" -->
+    <div class="menu sobre" id="menu-sobre">
+      <h1>garunanashi</h1>
+      <p>Ou só nanashi, venho editando vídeos e desenhando desde 2019 e tenho experiência e habilidade com o que pode se dizer "todo software de edição existente". Meus estilos favoritos de editar são vídeos de let's play e 'video essay', mas faço qualquer estilo se quiser!</p>
+      <div class="voltar"><a href="#inicio">← Voltar</a></div>
+    </div>
+
+    <ul class="menu" id="menu-edicao" data-pai="menu-inicio">
+      <li><a href="#edicao-projetos">Projetos</a></li>
+      <li><a href="#edicao-precos">Preços</a></li>
+      <li class="voltar"><a href="#inicio">← Voltar</a></li>
+    </ul>
+
+    <!-- Os vídeos desta lista vêm do arquivo projetos.js -->
+    <div class="menu sobre projetos" id="menu-edicao-projetos" data-pai="menu-edicao">
+      <h1>Projetos</h1>
+      <div class="lista" id="lista-projetos"></div>
+      <div class="voltar"><a href="#edicao">← Voltar</a></div>
+    </div>
+
+    <div class="menu sobre" id="menu-edicao-precos" data-pai="menu-edicao">
+      <h1>Preços</h1>
+      <p>Em breve!</p>
+      <div class="voltar"><a href="#edicao">← Voltar</a></div>
+    </div>
+
+    <!-- Usa o mesmo estilo do "Sobre mim" -->
+    <div class="menu sobre" id="menu-arte">
+      <h1>Comissões fechadas!</h1>
+      <p>No momento não estou fazendo comissões e não achei nenhuma arte digna de por aqui, desculpa! &lt;/3</p>
+      <div class="voltar"><a href="#inicio">← Voltar</a></div>
+    </div>
+
+    <div class="menu contato" id="menu-contato">
+      <div>
+        <h2>E-mail</h2>
+        <p>contatinhodoscrias@protonmail.com</p>
+      </div>
+      <div>
+        <h2>Discord</h2>
+        <p>garunanashi</p>
+      </div>
+      <div class="voltar"><a href="#inicio">← Voltar</a></div>
+    </div>
+  </nav>
+
+  <script src="projetos.js"></script>
+  <script>
+    const lista = document.getElementById('lista-projetos');
+
+    // Aceita links youtube.com/watch, youtu.be, shorts e live
+    function idDoVideo(link) {
+      const achado = link.match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/live\/|\/embed\/)([\w-]{11})/);
+      return achado ? achado[1] : null;
+    }
+
+    function montarProjetos() {
+      lista.textContent = '';
+      if (typeof PROJETOS === 'undefined') {
+        lista.textContent = 'Não consegui ler o arquivo projetos.js';
+        lista.style.color = 'var(--cor-link-hover)';
+        return;
+      }
+
+      PROJETOS.forEach(({ titulo, link }) => {
+        const id = idDoVideo(link);
+        const item = document.createElement('div');
+        item.className = 'projeto';
+
+        const h3 = document.createElement('h3');
+        const a = document.createElement('a');
+        a.textContent = titulo;
+        if (id) {
+          a.href = link;
+          a.target = '_blank';
+          a.rel = 'noopener';
+        }
+        h3.append(a);
+
+        const player = document.createElement('div');
+        player.className = 'player';
+        if (!id) {
+          player.textContent = 'Cole o link no projetos.js';
+        } else if (location.protocol === 'file:') {
+          // O YouTube bloqueia o player em arquivo aberto direto do computador
+          const capa = document.createElement('a');
+          capa.href = link;
+          capa.target = '_blank';
+          capa.rel = 'noopener';
+          const img = document.createElement('img');
+          img.src = 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg';
+          img.alt = titulo;
+          capa.append(img);
+          player.append(capa);
+        } else {
+          const video = document.createElement('iframe');
+          video.src = 'https://www.youtube.com/embed/' + id;
+          video.title = titulo;
+          video.loading = 'lazy';
+          video.referrerPolicy = 'strict-origin-when-cross-origin';
+          video.allow = 'accelerometer; encrypted-media; gyroscope; picture-in-picture';
+          video.allowFullscreen = true;
+          player.append(video);
+        }
+
+        item.append(h3, player);
+        lista.append(item);
+      });
+    }
+
+    const menus = document.querySelectorAll('.menu');
+    const principal = document.getElementById('menu-inicio');
+
+    // Mostra o menu indicado no endereço (assim o "voltar" do navegador também funciona)
+    function mostrarMenu() {
+      const nome = location.hash.slice(1);
+      const destino = document.getElementById('menu-' + nome) || principal;
+
+      menus.forEach(menu => menu.classList.toggle('ativo', menu === destino));
+
+      // Monta os vídeos ao entrar e remove ao sair (assim o som para)
+      if (destino.id === 'menu-edicao-projetos') {
+        if (!lista.children.length) montarProjetos();
+      } else {
+        lista.textContent = '';
+      }
+
+      // Os menus "pais" do atual (e o principal) esperam à esquerda
+      const anteriores = new Set();
+      if (destino !== principal) anteriores.add(principal);
+      for (let m = destino; m.dataset.pai; ) {
+        m = document.getElementById(m.dataset.pai);
+        anteriores.add(m);
+      }
+      menus.forEach(menu => menu.classList.toggle('esquerda', anteriores.has(menu)));
+    }
+
+    window.addEventListener('hashchange', mostrarMenu);
+    mostrarMenu();
+  </script>
+
+  <script>
+    // Órbitas no estilo do menu do PS2
+    (() => {
+      const tela = document.querySelector('.orbita');
+      const ctx = tela.getContext('2d');
+      const escala = window.devicePixelRatio || 1;
+      tela.width = tela.height = 360 * escala;
+      ctx.scale(escala, escala);
+
+      const VELOCIDADE = 1;   // aumente para girar mais rápido
+      const RAIO = 120;
+
+      // Gira um ponto 3D no eixo X e depois no eixo Y
+      function girar([x, y, z], ax, ay) {
+        const y1 = y * Math.cos(ax) - z * Math.sin(ax);
+        const z1 = y * Math.sin(ax) + z * Math.cos(ax);
+        return [x * Math.cos(ay) + z1 * Math.sin(ay), y1, z1 * Math.cos(ay) - x * Math.sin(ay)];
+      }
+
+      function posicao(i, t) {
+        const fatia = i * Math.PI * 2 / 7;
+
+        // Formação 1: círculo que tomba no espaço
+        const a = fatia + t * 1.4;
+        const anel = girar([Math.cos(a), Math.sin(a), 0],
+                           Math.sin(t * 0.45) * 1.2, t * 0.6);
+
+        // Formação 2: cada bola na sua própria órbita, cruzando as outras
+        const b = fatia + t * 2.2;
+        const solta = girar([Math.cos(b), Math.sin(b), 0],
+                            i * Math.PI / 7 + t * 0.3, fatia + t * 0.5);
+
+        // Alterna suavemente entre as duas
+        const m = Math.min(1, Math.max(0, 0.5 - Math.cos(t * 0.5) * 0.9));
+        const mix = m * m * (3 - 2 * m);
+        return anel.map((v, k) => v + (solta[k] - v) * mix);
+      }
+
+      const ALCANCE = 6;   // até onde o brilho se espalha (máximo recomendado: 6)
+
+      function bola(x, y, r, forca) {
+        const g = ctx.createRadialGradient(x, y, 0, x, y, r * ALCANCE);
+        g.addColorStop(0, 'rgba(255,255,255,' + forca + ')');
+        g.addColorStop(0.12, 'rgba(225,245,255,' + forca * 0.85 + ')');
+        g.addColorStop(0.2, 'rgba(150,215,255,' + forca * 0.28 + ')');
+        g.addColorStop(0.5, 'rgba(120,200,255,' + forca * 0.11 + ')');
+        g.addColorStop(1, 'rgba(120,200,255,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(x, y, r * ALCANCE, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      let antes = null;
+      let t = 0;
+
+      function desenhar(agora) {
+        const dt = antes === null ? 0 : Math.min((agora - antes) / 1000, 0.05);
+        antes = agora;
+
+        // Apaga aos poucos o quadro anterior, o que cria o rastro
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.fillStyle = 'rgba(0,0,0,' + (1 - Math.pow(0.82, dt * 60)) + ')';
+        ctx.fillRect(0, 0, 360, 360);
+        ctx.globalCompositeOperation = 'lighter';
+
+        const passos = 5;
+        for (let p = 1; p <= passos; p++) {
+          const instante = t + dt * VELOCIDADE * p / passos;
+          for (let i = 0; i < 7; i++) {
+            const [x, y, z] = posicao(i, instante);
+            const fundo = 1 + z * 0.3;   // mais perto = maior
+            bola(180 + x * RAIO, 180 + y * RAIO, 7 * fundo, p === passos ? 1 : 0.08);
+          }
+        }
+        t += dt * VELOCIDADE;
+        requestAnimationFrame(desenhar);
+      }
+
+      requestAnimationFrame(desenhar);
+    })();
+  </script>
+
+</body>
+</html>
